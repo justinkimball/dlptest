@@ -63,3 +63,4 @@ nohup python3 -m http.server 8080 --bind "${EXTRANET_IP}" --directory /srv/extra
 echo
 swanctl --list-sas || true
 echo "Logs: /var/log/charon.log  /var/log/dnsmasq-extranet.log"
+bash "$(dirname "$0")/zpa-access.sh"

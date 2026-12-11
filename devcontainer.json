@@ -1,0 +1,35 @@
+{
+  "name": "zscaler-extranet-lab",
+  "build": { "dockerfile": "Dockerfile" },
+
+  // IPsec needs to manage interfaces/routes and use a TUN device.
+  // We use strongSwan's userspace ESP (kernel-libipsec) so we don't
+  // depend on XFRM kernel modules on the Codespaces host VM.
+  "runArgs": [
+    "--cap-add=NET_ADMIN",
+    "--cap-add=NET_RAW",
+    "--device=/dev/net/tun",
+    "--sysctl=net.ipv4.ip_forward=1"
+  ],
+
+  // Set these as Codespaces secrets (repo or user level):
+  // github.com/settings/codespaces  or  repo > Settings > Secrets > Codespaces
+  "secrets": {
+    "ZS_PSK":            { "description": "Pre-shared key from the ZIA VPN credential" },
+    "ZS_LOCAL_ID":       { "description": "UFQDN of the ZIA VPN credential, e.g. codespace@yourdomain.com" },
+    "ZS_PEER_PRIMARY":   { "description": "Primary Zscaler Public Service Edge VIP (from config.zscaler.com/<cloud>/cenr)" },
+    "ZS_REMOTE_TS":      { "description": "Zscaler-side traffic selector(s) for the extranet, comma separated. NOT 0.0.0.0/0" }
+  },
+
+  "containerEnv": {
+    "EXTRANET_IP": "10.250.0.1",
+    "EXTRANET_SUBNET": "10.250.0.0/24",
+    "EXTRANET_DOMAIN": "extranet.lab"
+  },
+
+  "postStartCommand": "sudo -E bash .devcontainer/start-tunnel.sh",
+
+  "customizations": {
+    "codespaces": { "openFiles": ["README.md"] }
+  }
+}

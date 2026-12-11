@@ -1,0 +1,48 @@
+# Rendered by start-tunnel.sh with envsubst -> /etc/swanctl/conf.d/zscaler.conf
+# Match proposals to what your ZIA tenant offers for this VPN credential/location.
+
+connections {
+  zscaler-primary {
+    version = 2
+    local_addrs  = %any
+    remote_addrs = ${ZS_PEER_PRIMARY}
+
+    # Codespaces is always behind NAT, and kernel-libipsec only does UDP-encapsulated ESP.
+    encap = yes
+
+    proposals = aes256-sha256-modp2048,aes256-sha256-ecp256
+    rekey_time = 8h
+    dpd_delay = 10s
+    keyingtries = 0
+
+    local {
+      auth = psk
+      id   = ${ZS_LOCAL_ID}
+    }
+    remote {
+      auth = psk
+      id   = %any
+    }
+
+    children {
+      extranet {
+        local_ts  = ${EXTRANET_SUBNET}
+        remote_ts = ${ZS_REMOTE_TS}
+
+        # AES-GCM, no PFS (Zscaler recommends PFS off for phase 2)
+        esp_proposals = aes256gcm16,aes128gcm16
+
+        start_action = start
+        dpd_action   = restart
+        close_action = start
+      }
+    }
+  }
+}
+
+secrets {
+  ike-zscaler {
+    id     = ${ZS_LOCAL_ID}
+    secret = "${ZS_PSK}"
+  }
+}
